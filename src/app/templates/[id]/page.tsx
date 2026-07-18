@@ -35,6 +35,7 @@ interface Product {
   features: string[];
   created_at: string;
   content_blocks?: ContentBlock[];
+  language?: string;
 }
 
 const MOCK_PRODUCTS: Product[] = [
@@ -48,6 +49,7 @@ const MOCK_PRODUCTS: Product[] = [
     demo_url: 'https://admin-dashboard-demo.vercel.app',
     features: ['Next.js 15', 'Tailwind CSS v4', 'ApexCharts', 'Framer Motion', 'Fully Responsive'],
     created_at: new Date().toISOString(),
+    language: 'Next.js',
     content_blocks: [
       {
         title: '1. Giao diện Tổng quan Dashboard (Homepage)',
@@ -77,6 +79,7 @@ const MOCK_PRODUCTS: Product[] = [
     demo_url: 'https://crypto-landing-demo.vercel.app',
     features: ['HTML5 & Vanilla CSS', 'Interactive Charts', 'Sleek Animations', 'Light/Dark support'],
     created_at: new Date().toISOString(),
+    language: 'HTML/CSS',
     content_blocks: [
       {
         title: '1. Giao diện trang chủ (Landing Hero Section)',
@@ -101,6 +104,7 @@ const MOCK_PRODUCTS: Product[] = [
     demo_url: 'https://pricing-components-demo.vercel.app',
     features: ['Tailwind CSS v4', 'React/Next.js', 'Clean & Accessible HTML', 'Dynamic Toggle Switch'],
     created_at: new Date().toISOString(),
+    language: 'React',
     content_blocks: [
       {
         title: '1. Mẫu Bảng giá 3 cột tiêu chuẩn',
@@ -178,7 +182,7 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
   if (loading) {
     return (
       <div className="bg-slate-50 min-h-screen text-slate-800 flex items-center justify-center font-sans">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-indigo-650"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-indigo-600"></div>
       </div>
     );
   }
@@ -212,7 +216,7 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
 
           <Link 
             href="/" 
-            className="px-3.5 py-1.5 text-xs font-bold rounded-lg border border-slate-200 text-slate-655 hover:bg-slate-50 transition-colors"
+            className="px-3.5 py-1.5 text-xs font-bold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50/70 transition-colors"
           >
             Quay lại thư viện
           </Link>
@@ -222,7 +226,7 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
       {/* Article Detail Layout */}
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
         {/* Back Link */}
-        <Link href="/" className="inline-flex items-center space-x-1 text-xs font-semibold text-indigo-650 hover:text-indigo-700 transition-colors mb-6">
+        <Link href="/" className="inline-flex items-center space-x-1 text-xs font-semibold text-indigo-600 hover:text-indigo-750 transition-colors mb-6">
           <ChevronLeft className="h-4 w-4" />
           <span>Quay lại danh sách</span>
         </Link>
@@ -239,8 +243,11 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
                 Bản Premium
               </span>
             )}
-            <span className="text-[10px] text-slate-405 bg-slate-100 px-2.5 py-0.5 rounded inline-flex items-center space-x-1">
-              <Calendar className="h-3 w-3 text-slate-450" />
+            <span className="bg-slate-900 text-white text-[10px] tracking-wide font-extrabold uppercase px-2.5 py-0.5 rounded">
+              {product.language || 'React'}
+            </span>
+            <span className="text-[10px] text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded inline-flex items-center space-x-1">
+              <Calendar className="h-3 w-3 text-slate-400" />
               <span>{new Date(product.created_at).toLocaleDateString('vi-VN')}</span>
             </span>
           </div>
@@ -249,9 +256,11 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
             {product.title}
           </h1>
           
-          <p className="text-xs text-slate-500 mt-3 leading-relaxed">
-            {product.description}
-          </p>
+          {product.description && (
+            <p className="text-xs text-slate-500 mt-3 leading-relaxed">
+              {product.description}
+            </p>
+          )}
 
           {/* Features */}
           <div className="flex flex-wrap gap-1.5 mt-5">
@@ -327,9 +336,11 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
                   </div>
                 )}
                 
-                <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">
-                  {block.content}
-                </p>
+                {block.content && (
+                  <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">
+                    {block.content}
+                  </p>
+                )}
               </div>
             ))
           ) : (
@@ -352,7 +363,7 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
             {product.type === 'free' ? (
               <a
                 href={product.download_url}
-                className="w-full sm:w-auto flex items-center justify-center space-x-1.5 px-5 py-2.5 bg-indigo-650 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all active:scale-95 shadow-md shadow-indigo-600/10"
+                className="w-full sm:w-auto flex items-center justify-center space-x-1.5 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all active:scale-95 shadow-md shadow-indigo-600/10"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Tải Bản Miễn Phí (Zip)</span>
@@ -382,7 +393,7 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
               </div>
               <button
                 onClick={() => setIsQrModalOpen(false)}
-                className="text-slate-400 hover:text-slate-655 bg-slate-100 hover:bg-slate-200/70 p-1 rounded-full transition-colors"
+                className="text-slate-400 hover:text-slate-600 bg-slate-100 hover:bg-slate-200/70 p-1 rounded-full transition-colors"
               >
                 <svg className="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
@@ -395,8 +406,8 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
               <span className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Tên sản phẩm:</span>
               <div className="font-bold text-slate-900 text-sm mt-0.5">{product.title}</div>
               <div className="flex justify-between items-center mt-3 pt-3 border-t border-slate-200/60">
-                <span className="text-xs text-slate-500">Thanh toán:</span>
-                <span className="text-base font-black text-indigo-650">{formatPrice(product.price)}</span>
+                <span className="text-xs text-slate-500 font-medium">Thanh toán:</span>
+                <span className="text-base font-black text-indigo-600">{formatPrice(product.price)}</span>
               </div>
             </div>
 
@@ -455,7 +466,7 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
                 onClick={() => {
                   alert('Vui lòng hoàn thành chuyển khoản. Hệ thống sẽ kiểm tra khớp giao dịch hoặc bạn có thể chụp ảnh giao dịch gửi admin để nhận file ngay.');
                 }}
-                className="flex-1 flex items-center justify-center space-x-1.5 bg-indigo-650 hover:bg-indigo-700 text-white py-2 rounded-xl font-bold text-xs transition-all shadow-md shadow-indigo-600/10"
+                className="flex-1 flex items-center justify-center space-x-1.5 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl font-bold text-xs transition-all shadow-md shadow-indigo-600/10"
               >
                 <ShieldCheck className="h-4.5 w-4.5" />
                 <span>Tôi đã chuyển</span>
@@ -483,7 +494,7 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
           </p>
 
           <div className="flex space-x-4">
-            <a href="https://github.com" target="_blank" rel="noreferrer" className="text-slate-400 hover:text-indigo-650 transition-colors">
+            <a href="https://github.com" target="_blank" rel="noreferrer" className="text-slate-400 hover:text-indigo-600 transition-colors">
               <svg className="h-4.5 w-4.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                 <path fillRule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.137 20.162 22 16.418 22 12c0-5.523-4.477-10-10-10z" clipRule="evenodd" />
               </svg>

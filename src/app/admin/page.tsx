@@ -2,12 +2,12 @@
 
 import React, { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
+import { useRouter } from 'next/navigation';
 import { 
   Plus, 
   Edit, 
   Trash2, 
   LogOut, 
-  Lock, 
   ArrowLeft, 
   AlertCircle, 
   Globe, 
@@ -36,14 +36,12 @@ interface Product {
   features: string[];
   created_at: string;
   content_blocks?: ContentBlock[];
+  language?: string;
 }
 
 export default function AdminDashboard() {
+  const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [authError, setAuthError] = useState('');
-  const [authLoading, setAuthLoading] = useState(false);
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -62,23 +60,31 @@ export default function AdminDashboard() {
   const [price, setPrice] = useState<number>(0);
   const [demoUrl, setDemoUrl] = useState('');
   const [featuresInput, setFeaturesInput] = useState('');
+  const [language, setLanguage] = useState('React');
 
   // Structured Article content sections (blocks)
   const [contentBlocks, setContentBlocks] = useState<ContentBlock[]>([]);
 
+  // Check authentication status and redirect if unauthorized
   useEffect(() => {
     async function checkAuth() {
       const { data: { session } } = await supabase.auth.getSession();
-      setIsAuthenticated(!!session);
-      if (session) {
+      if (!session) {
+        setIsAuthenticated(false);
+        router.push('/admin/login');
+      } else {
+        setIsAuthenticated(true);
         fetchProducts();
       }
     }
     checkAuth();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setIsAuthenticated(!!session);
-      if (session) {
+      if (!session) {
+        setIsAuthenticated(false);
+        router.push('/admin/login');
+      } else {
+        setIsAuthenticated(true);
         fetchProducts();
       }
     });
@@ -86,7 +92,7 @@ export default function AdminDashboard() {
     return () => {
       subscription.unsubscribe();
     };
-  }, []);
+  }, [router]);
 
   async function fetchProducts() {
     try {
@@ -105,29 +111,9 @@ export default function AdminDashboard() {
     }
   }
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError('');
-    setAuthLoading(true);
-
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password
-      });
-
-      if (error) throw error;
-    } catch (err: any) {
-      setAuthError(err.message || 'Đăng nhập thất bại. Vui lòng kiểm tra lại tài khoản.');
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
   const handleSignOut = async () => {
     await supabase.auth.signOut();
-    setIsAuthenticated(false);
-    setProducts([]);
+    router.push('/admin/login');
   };
 
   // Block management
@@ -155,6 +141,7 @@ export default function AdminDashboard() {
     setPrice(0);
     setDemoUrl('');
     setFeaturesInput('React, Tailwind CSS, Responsive');
+    setLanguage('React');
     setContentBlocks([]);
     setFormError('');
     setIsModalOpen(true);
@@ -170,6 +157,7 @@ export default function AdminDashboard() {
     setPrice(product.price || 0);
     setDemoUrl(product.demo_url || '');
     setFeaturesInput(product.features ? product.features.join(', ') : '');
+    setLanguage(product.language || 'React');
     setContentBlocks(product.content_blocks || []);
     setFormError('');
     setIsModalOpen(true);
@@ -206,8 +194,8 @@ export default function AdminDashboard() {
 
     // Validate blocks
     for (let i = 0; i < contentBlocks.length; i++) {
-      if (!contentBlocks[i].title.trim() || !contentBlocks[i].content.trim()) {
-        setFormError(`Phần số ${i + 1} của bài viết phải điền đầy đủ tiêu đề và nội dung.`);
+      if (!contentBlocks[i].title.trim()) {
+        setFormError(`Phần số ${i + 1} của bài viết phải điền tiêu đề.`);
         setFormLoading(false);
         return;
       }
@@ -227,7 +215,8 @@ export default function AdminDashboard() {
       price: productType === 'paid' ? Number(price) : 0,
       demo_url: demoUrl || null,
       features,
-      content_blocks: contentBlocks
+      content_blocks: contentBlocks,
+      language: language
     };
 
     try {
@@ -258,79 +247,11 @@ export default function AdminDashboard() {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
   };
 
-  if (isAuthenticated === null) {
+  // While checking auth status
+  if (isAuthenticated === null || isAuthenticated === false) {
     return (
       <div className="bg-slate-50 min-h-screen text-slate-800 flex items-center justify-center font-sans">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-indigo-650"></div>
-      </div>
-    );
-  }
-
-  // --- LOGIN VIEW ---
-  if (!isAuthenticated) {
-    return (
-      <div className="bg-slate-50 min-h-screen text-slate-800 flex flex-col justify-center items-center px-4 py-12 relative font-sans">
-        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-indigo-50/70 via-slate-50/20 to-transparent pointer-events-none" />
-
-        <div className="mb-6 flex items-center space-x-2">
-          <Link href="/" className="flex items-center space-x-2 text-slate-550 hover:text-slate-900 transition-colors">
-            <ArrowLeft className="h-4 w-4" />
-            <span className="text-xs font-semibold">Quay lại Trang chủ</span>
-          </Link>
-        </div>
-
-        <div className="w-full max-w-sm bg-white border border-slate-200 rounded-2xl p-6 shadow-lg relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-full h-[3px] bg-indigo-600" />
-          
-          <div className="text-center mb-6">
-            <div className="inline-flex bg-indigo-50 p-3 rounded-2xl mb-3 text-indigo-600">
-              <Lock className="h-5 w-5" />
-            </div>
-            <h2 className="text-lg font-bold text-slate-900">Quản Trị Hệ Thống</h2>
-            <p className="text-xs text-slate-450 mt-0.5">Đăng nhập bằng tài khoản Supabase Auth của bạn</p>
-          </div>
-
-          {authError && (
-            <div className="bg-rose-50 border border-rose-200 text-rose-700 p-3.5 rounded-xl flex items-start space-x-2 mb-4 text-xs">
-              <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
-              <span>{authError}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-505 uppercase tracking-wider mb-1.5">Email Admin</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@tuynover.com"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 placeholder-slate-400 text-xs"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-505 uppercase tracking-wider mb-1.5">Mật khẩu</label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 placeholder-slate-400 text-xs"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={authLoading}
-              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl transition-all disabled:opacity-50 text-xs mt-2 shadow-sm shadow-indigo-600/10"
-            >
-              {authLoading ? 'Đang xác thực...' : 'Đăng nhập'}
-            </button>
-          </form>
-        </div>
+        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-indigo-600"></div>
       </div>
     );
   }
@@ -345,10 +266,10 @@ export default function AdminDashboard() {
             <Link href="/" className="flex items-center space-x-2">
               <img src="/logo.png" alt="Tuynover Studio Logo" className="h-7 w-7 object-contain rounded-md" />
               <span className="font-extrabold text-base tracking-tight text-slate-900">
-                Tuynover Studio <span className="text-indigo-650 font-normal text-xs">Admin</span>
+                Tuynover Studio <span className="text-indigo-600 font-normal text-xs">Admin</span>
               </span>
             </Link>
-            <Link href="/" className="text-xs font-bold text-slate-505 hover:text-slate-900 flex items-center space-x-1 transition-colors">
+            <Link href="/" className="text-xs font-bold text-slate-500 hover:text-slate-900 flex items-center space-x-1 transition-colors">
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Xem trang ngoài</span>
             </Link>
@@ -357,7 +278,7 @@ export default function AdminDashboard() {
           <div className="flex items-center space-x-4">
             <button
               onClick={handleSignOut}
-              className="flex items-center space-x-1.5 text-xs font-bold text-slate-655 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/60 px-3.5 py-1.5 rounded-lg border border-slate-200 transition-all"
+              className="flex items-center space-x-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/60 px-3.5 py-1.5 rounded-lg border border-slate-200 transition-all"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Đăng xuất</span>
@@ -372,7 +293,7 @@ export default function AdminDashboard() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
             <h1 className="text-xl font-bold text-slate-900">Quản Lý Danh Sách Giao Diện</h1>
-            <p className="text-xs text-slate-505 mt-0.5">Cập nhật link tải zip, bài viết và giá bán tại đây</p>
+            <p className="text-xs text-slate-500 mt-0.5">Cập nhật link tải zip, bài viết và giá bán tại đây</p>
           </div>
 
           <button
@@ -386,7 +307,7 @@ export default function AdminDashboard() {
 
         {/* Info panel */}
         <div className="bg-white border border-slate-200 p-4 rounded-xl mb-6 flex items-start space-x-3 text-xs text-slate-500 leading-relaxed shadow-sm">
-          <Info className="h-4.5 w-4.5 text-indigo-650 flex-shrink-0 mt-0.5" />
+          <Info className="h-4.5 w-4.5 text-indigo-600 flex-shrink-0 mt-0.5" />
           <div>
             <span className="font-bold text-slate-800">Hướng dẫn sử dụng bài viết:</span> Bạn có thể cấu hình chi tiết bài viết (Ví dụ: Tiêu đề phụ, Link ảnh, Mô tả). Nút tải Zip (Free) và Mua (Paid) sẽ tự động hiển thị ở đầu và ở cuối bài viết trong trang chi tiết để tăng thời gian ở lại trang của khách hàng.
           </div>
@@ -412,13 +333,14 @@ export default function AdminDashboard() {
                   <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[10px] font-extrabold uppercase tracking-wider">
                     <th className="py-3 px-6">Hình ảnh</th>
                     <th className="py-3 px-6">Tên sản phẩm</th>
+                    <th className="py-3 px-6">Ngôn ngữ</th>
                     <th className="py-3 px-6">Phân loại</th>
                     <th className="py-3 px-6">Giá cả</th>
                     <th className="py-3 px-6">Bài viết</th>
                     <th className="py-3 px-6 text-right">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-xs text-slate-650">
+                <tbody className="divide-y divide-slate-100 text-xs text-slate-655">
                   {products.map((product) => (
                     <tr key={product.id} className="hover:bg-slate-50/50 transition-colors">
                       <td className="py-3.5 px-6">
@@ -433,6 +355,11 @@ export default function AdminDashboard() {
                       <td className="py-3.5 px-6 max-w-xs">
                         <div className="font-bold text-slate-900 truncate">{product.title}</div>
                         <div className="text-[10px] text-slate-450 line-clamp-1 mt-0.5">{product.description}</div>
+                      </td>
+                      <td className="py-3.5 px-6">
+                        <span className="bg-slate-100 text-slate-700 text-[10px] font-semibold px-2 py-0.5 rounded">
+                          {product.language || 'React'}
+                        </span>
                       </td>
                       <td className="py-3.5 px-6">
                         {product.type === 'free' ? (
@@ -517,7 +444,7 @@ export default function AdminDashboard() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Ví dụ: Giao diện Landing Page SaaS"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-650 text-slate-800 placeholder-slate-400 text-xs"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 placeholder-slate-400 text-xs"
                 />
               </div>
 
@@ -529,34 +456,52 @@ export default function AdminDashboard() {
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Giới thiệu nhanh hiển thị ngoài trang chủ..."
                   rows={2}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-655 text-slate-800 placeholder-slate-400 text-xs resize-none"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 placeholder-slate-400 text-xs resize-none"
                 />
               </div>
 
-              {/* Grid 2 columns for image & type */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {/* Image URL */}
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Ảnh đại diện chính (URL)</label>
-                  <input
-                    type="text"
-                    value={imageUrl}
-                    onChange={(e) => setImageUrl(e.target.value)}
-                    placeholder="https://images.unsplash.com/..."
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-650 text-slate-800 placeholder-slate-400 text-xs"
-                  />
-                </div>
+              {/* Image URL */}
+              <div>
+                <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Ảnh đại diện chính (URL)</label>
+                <input
+                  type="text"
+                  value={imageUrl}
+                  onChange={(e) => setImageUrl(e.target.value)}
+                  placeholder="https://images.unsplash.com/..."
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 placeholder-slate-400 text-xs"
+                />
+              </div>
 
+              {/* Grid 2 columns for Image details: Type & Language */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Product Type */}
                 <div>
                   <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Phân loại</label>
                   <select
                     value={productType}
                     onChange={(e) => setProductType(e.target.value as 'free' | 'paid')}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-650 text-slate-800 text-xs"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 text-xs"
                   >
                     <option value="free">Miễn Phí (Free)</option>
                     <option value="paid">Có Phí (Premium)</option>
+                  </select>
+                </div>
+
+                {/* Main Language/Framework */}
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Ngôn ngữ / Framework chính</label>
+                  <select
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 text-xs"
+                  >
+                    <option value="React">React</option>
+                    <option value="Next.js">Next.js</option>
+                    <option value="HTML/CSS">HTML/CSS</option>
+                    <option value="Tailwind CSS">Tailwind CSS</option>
+                    <option value="VueJS">VueJS</option>
+                    <option value="WordPress">WordPress</option>
+                    <option value="TypeScript">TypeScript</option>
                   </select>
                 </div>
               </div>
@@ -571,7 +516,7 @@ export default function AdminDashboard() {
                     value={downloadUrl}
                     onChange={(e) => setDownloadUrl(e.target.value)}
                     placeholder="https://drive.google.com/file/d/..."
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-650 text-slate-800 placeholder-slate-400 text-xs"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 placeholder-slate-400 text-xs"
                   />
                 </div>
               ) : (
@@ -584,7 +529,7 @@ export default function AdminDashboard() {
                     value={price}
                     onChange={(e) => setPrice(Number(e.target.value))}
                     placeholder="Ví dụ: 150000"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-650 text-slate-800 placeholder-slate-400 text-xs"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 placeholder-slate-400 text-xs"
                   />
                 </div>
               )}
@@ -597,7 +542,7 @@ export default function AdminDashboard() {
                   value={demoUrl}
                   onChange={(e) => setDemoUrl(e.target.value)}
                   placeholder="https://demo-live.com"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-650 text-slate-800 placeholder-slate-400 text-xs"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 placeholder-slate-400 text-xs"
                 />
               </div>
 
@@ -609,7 +554,7 @@ export default function AdminDashboard() {
                   value={featuresInput}
                   onChange={(e) => setFeaturesInput(e.target.value)}
                   placeholder="Ví dụ: Next.js, Tailwind v4, React"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-650 text-slate-800 placeholder-slate-400 text-xs"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 placeholder-slate-400 text-xs"
                 />
               </div>
 
@@ -668,9 +613,8 @@ export default function AdminDashboard() {
                         </div>
 
                         <div>
-                          <label className="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Nội dung mô tả phần {index + 1} *</label>
+                          <label className="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Nội dung mô tả phần {index + 1} (Không bắt buộc)</label>
                           <textarea
-                            required
                             value={block.content}
                             onChange={(e) => handleBlockChange(index, 'content', e.target.value)}
                             placeholder="Nhập nội dung giới thiệu phần giao diện này..."

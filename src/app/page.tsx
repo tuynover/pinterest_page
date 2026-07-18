@@ -23,6 +23,7 @@ interface Product {
   demo_url?: string;
   features: string[];
   created_at: string;
+  language?: string;
 }
 
 const MOCK_PRODUCTS: Product[] = [
@@ -165,7 +166,7 @@ export default function LandingPage() {
             </span>
           </div>
 
-          <nav className="hidden md:flex items-center space-x-8 text-sm font-semibold text-slate-650">
+          <nav className="hidden md:flex items-center space-x-8 text-sm font-semibold text-slate-600">
             <a href="#templates" className="hover:text-indigo-600 transition-colors">Giao Diện</a>
             <a href="#features" className="hover:text-indigo-600 transition-colors">Tính Năng</a>
           </nav>
@@ -235,7 +236,7 @@ export default function LandingPage() {
                 placeholder="Tìm kiếm giao diện..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-650 focus:ring-1 focus:ring-indigo-650 text-slate-750 placeholder-slate-400 transition-all"
+                className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-700 placeholder-slate-400 transition-all"
               />
             </div>
 
@@ -303,29 +304,34 @@ export default function LandingPage() {
                     className="object-cover w-full h-full group-hover:scale-102 transition-transform duration-300"
                   />
                   {/* Badge */}
-                  <div className="absolute top-3.5 left-3.5">
+                  <div className="absolute top-3.5 left-3.5 flex flex-col space-y-1 items-start">
                     {product.type === 'free' ? (
                       <span className="bg-emerald-50 text-emerald-700 border border-emerald-250 text-[10px] tracking-wide font-extrabold uppercase px-2 py-0.5 rounded-md shadow-sm">
                         Free
                       </span>
                     ) : (
-                      <span className="bg-indigo-50 text-indigo-750 border border-indigo-200 text-[10px] tracking-wide font-extrabold uppercase px-2 py-0.5 rounded-md shadow-sm">
+                      <span className="bg-indigo-50 text-indigo-755 border border-indigo-200 text-[10px] tracking-wide font-extrabold uppercase px-2 py-0.5 rounded-md shadow-sm">
                         Premium
                       </span>
                     )}
+                    <span className="bg-slate-900/80 text-white backdrop-blur-xs text-[9px] font-bold px-2 py-0.5 rounded-md shadow-sm uppercase tracking-wider">
+                      {product.language || 'React'}
+                    </span>
                   </div>
                 </Link>
 
                 {/* Content */}
                 <div className="p-5 flex flex-col flex-grow">
-                  <Link href={`/templates/${product.id}`} className="block group-hover:text-indigo-650 transition-colors duration-200">
+                  <Link href={`/templates/${product.id}`} className="block group-hover:text-indigo-600 transition-colors duration-200">
                     <h3 className="text-base font-bold text-slate-900 line-clamp-1">
                       {product.title}
                     </h3>
                   </Link>
-                  <p className="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed flex-grow">
-                    {product.description}
-                  </p>
+                  {product.description && (
+                    <p className="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed flex-grow">
+                      {product.description}
+                    </p>
+                  )}
 
                   {/* Features badges */}
                   <div className="flex flex-wrap gap-1.5 mt-4 mb-5">
@@ -429,7 +435,7 @@ export default function LandingPage() {
           </p>
 
           <div className="flex space-x-4">
-            <a href="https://github.com" target="_blank" rel="noreferrer" className="text-slate-400 hover:text-indigo-650 transition-colors">
+            <a href="https://github.com" target="_blank" rel="noreferrer" className="text-slate-400 hover:text-indigo-600 transition-colors">
               <svg className="h-4.5 w-4.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                 <path fillRule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.137 20.162 22 16.418 22 12c0-5.523-4.477-10-10-10z" clipRule="evenodd" />
               </svg>
