@@ -184,15 +184,16 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
   };
 
-  const handleDownload = async () => {
+  const handleDownload = () => {
     if (!product) return;
-    try {
-      if (product.id && !product.id.startsWith('mock-')) {
-        await supabase.rpc('increment_downloads', { product_id: product.id });
-      }
-    } catch (err) {
-      console.error('Error incrementing downloads:', err);
+    
+    // Trigger database count in the background without blocking the window.open call stack
+    if (product.id && !product.id.startsWith('mock-')) {
+      supabase.rpc('increment_downloads', { product_id: product.id }).then(({ error }) => {
+        if (error) console.error('Error incrementing downloads:', error);
+      });
     }
+    
     if (product.download_url) {
       window.open(product.download_url, '_blank');
     }
