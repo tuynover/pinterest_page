@@ -14,7 +14,11 @@ import {
   FileArchive, 
   Info,
   PlusCircle,
-  X
+  X,
+  Eye,
+  TrendingUp,
+  Award,
+  Download
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -37,6 +41,8 @@ interface Product {
   created_at: string;
   content_blocks?: ContentBlock[];
   language?: string;
+  views_count?: number;
+  downloads_count?: number;
 }
 
 export default function AdminDashboard() {
@@ -256,6 +262,14 @@ export default function AdminDashboard() {
     );
   }
 
+  // Calculate analytics metrics dynamically from product state
+  const totalViews = products.reduce((sum, p) => sum + (p.views_count || 0), 0);
+  const totalDownloads = products.reduce((sum, p) => sum + (p.downloads_count || 0), 0);
+  const downloadRate = totalViews > 0 ? ((totalDownloads / totalViews) * 100).toFixed(1) : '0';
+  const topProductByViews = products.length > 0 
+    ? [...products].sort((a, b) => (b.views_count || 0) - (a.views_count || 0))[0]
+    : null;
+
   // --- DASHBOARD VIEW ---
   return (
     <div className="bg-slate-50 min-h-screen text-slate-800 font-sans">
@@ -305,6 +319,61 @@ export default function AdminDashboard() {
           </button>
         </div>
 
+        {/* Statistics Cards Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+          {/* Card 1: Total Views */}
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex items-center justify-between">
+            <div>
+              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Tổng lượt xem</span>
+              <span className="text-2xl font-black text-slate-900 mt-1 block">{totalViews.toLocaleString('vi-VN')}</span>
+              <span className="text-[10px] text-emerald-600 font-semibold flex items-center mt-1">Lượt xem trực tiếp</span>
+            </div>
+            <div className="p-3 bg-indigo-50 text-indigo-600 rounded-2xl">
+              <Eye className="h-6 w-6" />
+            </div>
+          </div>
+          
+          {/* Card 2: Total Downloads */}
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex items-center justify-between">
+            <div>
+              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Tổng lượt tải</span>
+              <span className="text-2xl font-black text-slate-900 mt-1 block">{totalDownloads.toLocaleString('vi-VN')}</span>
+              <span className="text-[10px] text-emerald-600 font-semibold flex items-center mt-1">Bản miễn phí (Zip)</span>
+            </div>
+            <div className="p-3 bg-emerald-50 text-emerald-600 rounded-2xl">
+              <Download className="h-6 w-6" />
+            </div>
+          </div>
+
+          {/* Card 3: Conversion Rate */}
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex items-center justify-between">
+            <div>
+              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Tỷ lệ tải/xem</span>
+              <span className="text-2xl font-black text-slate-900 mt-1 block">{downloadRate}%</span>
+              <span className="text-[10px] text-slate-400 font-semibold flex items-center mt-1">Hiệu suất chuyển đổi</span>
+            </div>
+            <div className="p-3 bg-amber-50 text-amber-600 rounded-2xl">
+              <TrendingUp className="h-6 w-6" />
+            </div>
+          </div>
+
+          {/* Card 4: Top product */}
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex items-center justify-between">
+            <div>
+              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Giao diện Hot nhất</span>
+              <span className="text-xs font-bold text-slate-900 mt-1 block truncate max-w-[130px]" title={topProductByViews ? topProductByViews.title : 'Chưa có'}>
+                {topProductByViews ? topProductByViews.title : 'Chưa có'}
+              </span>
+              <span className="text-[10px] text-indigo-600 font-semibold block mt-0.5">
+                {topProductByViews ? `${topProductByViews.views_count || 0} lượt xem` : '0 lượt xem'}
+              </span>
+            </div>
+            <div className="p-3 bg-rose-50 text-rose-600 rounded-2xl">
+              <Award className="h-6 w-6" />
+            </div>
+          </div>
+        </div>
+
         {/* Info panel */}
         <div className="bg-white border border-slate-200 p-4 rounded-xl mb-6 flex items-start space-x-3 text-xs text-slate-500 leading-relaxed shadow-sm">
           <Info className="h-4.5 w-4.5 text-indigo-600 flex-shrink-0 mt-0.5" />
@@ -337,6 +406,8 @@ export default function AdminDashboard() {
                     <th className="py-3 px-6">Phân loại</th>
                     <th className="py-3 px-6">Giá cả</th>
                     <th className="py-3 px-6">Bài viết</th>
+                    <th className="py-3 px-6">Lượt xem</th>
+                    <th className="py-3 px-6">Lượt tải</th>
                     <th className="py-3 px-6 text-right">Thao tác</th>
                   </tr>
                 </thead>
@@ -379,6 +450,12 @@ export default function AdminDashboard() {
                         <span className="text-[10px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
                           {product.content_blocks ? product.content_blocks.length : 0} phần ảnh+chữ
                         </span>
+                      </td>
+                      <td className="py-3.5 px-6 font-semibold text-slate-800">
+                        {product.views_count || 0}
+                      </td>
+                      <td className="py-3.5 px-6 font-semibold text-slate-800">
+                        {product.type === 'free' ? product.downloads_count || 0 : '-'}
                       </td>
                       <td className="py-3.5 px-6 text-right">
                         <div className="flex justify-end space-x-1.5">

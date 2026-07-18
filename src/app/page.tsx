@@ -172,12 +172,7 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center space-x-4">
-            <Link 
-              href="/admin" 
-              className="px-4 py-2 text-xs font-bold rounded-lg border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition-all duration-200"
-            >
-              Quản Trị viên
-            </Link>
+            {/* Admin link is hidden from public navigation */}
           </div>
         </div>
       </header>

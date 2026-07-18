@@ -36,6 +36,8 @@ interface Product {
   created_at: string;
   content_blocks?: ContentBlock[];
   language?: string;
+  views_count?: number;
+  downloads_count?: number;
 }
 
 const MOCK_PRODUCTS: Product[] = [
@@ -150,6 +152,9 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
 
         if (data) {
           setProduct(data as Product);
+          supabase.rpc('increment_views', { product_id: id }).then(({ error }) => {
+            if (error) console.error('Error incrementing views:', error);
+          });
         } else {
           // Check fallback
           const mock = MOCK_PRODUCTS.find(p => p.id === id);
@@ -177,6 +182,20 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
 
   const formatPrice = (amount: number) => {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+  };
+
+  const handleDownload = async () => {
+    if (!product) return;
+    try {
+      if (product.id && !product.id.startsWith('mock-')) {
+        await supabase.rpc('increment_downloads', { product_id: product.id });
+      }
+    } catch (err) {
+      console.error('Error incrementing downloads:', err);
+    }
+    if (product.download_url) {
+      window.open(product.download_url, '_blank');
+    }
   };
 
   if (loading) {
@@ -299,13 +318,13 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
               )}
 
               {product.type === 'free' ? (
-                <a
-                  href={product.download_url}
+                <button
+                  onClick={handleDownload}
                   className="flex-1 sm:flex-initial flex items-center justify-center space-x-1.5 px-4.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all active:scale-95 shadow-sm shadow-indigo-600/10"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Tải File ZIP ngay</span>
-                </a>
+                </button>
               ) : (
                 <button
                   onClick={() => setIsQrModalOpen(true)}
@@ -361,13 +380,13 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
 
           <div className="flex space-x-3 w-full sm:w-auto justify-end">
             {product.type === 'free' ? (
-              <a
-                href={product.download_url}
+              <button
+                onClick={handleDownload}
                 className="w-full sm:w-auto flex items-center justify-center space-x-1.5 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all active:scale-95 shadow-md shadow-indigo-600/10"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Tải Bản Miễn Phí (Zip)</span>
-              </a>
+              </button>
             ) : (
               <button
                 onClick={() => setIsQrModalOpen(true)}
