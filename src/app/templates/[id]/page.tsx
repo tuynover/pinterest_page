@@ -339,6 +339,20 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
           </div>
         </div>
 
+        {/* Main Product Image Banner */}
+        {product.image_url && (
+          <div className="bg-white border border-slate-200 rounded-2xl p-4.5 shadow-sm overflow-hidden mb-8">
+            <span className="text-[10px] text-slate-400 block uppercase font-bold tracking-wider mb-3">Hình ảnh tổng quan</span>
+            <div className="relative aspect-video w-full overflow-hidden bg-slate-100 rounded-xl border border-slate-100">
+              <img
+                src={product.image_url}
+                alt={product.title}
+                className="object-cover w-full h-full"
+              />
+            </div>
+          </div>
+        )}
+
         {/* --- ARTICLE BODY SECTIONS (Nội dung chi tiết) --- */}
         <article className="space-y-8 mb-8">
           {product.content_blocks && product.content_blocks.length > 0 ? (

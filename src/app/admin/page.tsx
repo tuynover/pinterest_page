@@ -131,6 +131,24 @@ export default function AdminDashboard() {
     setContentBlocks(contentBlocks.filter((_, i) => i !== index));
   };
 
+  const handleMoveBlockUp = (index: number) => {
+    if (index === 0) return;
+    const updated = [...contentBlocks];
+    const temp = updated[index];
+    updated[index] = updated[index - 1];
+    updated[index - 1] = temp;
+    setContentBlocks(updated);
+  };
+
+  const handleMoveBlockDown = (index: number) => {
+    if (index === contentBlocks.length - 1) return;
+    const updated = [...contentBlocks];
+    const temp = updated[index];
+    updated[index] = updated[index + 1];
+    updated[index + 1] = temp;
+    setContentBlocks(updated);
+  };
+
   const handleBlockChange = (index: number, field: keyof ContentBlock, value: string) => {
     const updated = [...contentBlocks];
     updated[index] = { ...updated[index], [field]: value };
@@ -657,16 +675,40 @@ export default function AdminDashboard() {
                   <div className="space-y-3.5 max-h-[220px] overflow-y-auto p-1.5 bg-slate-50 rounded-xl border border-slate-200/60">
                     {contentBlocks.map((block, index) => (
                       <div key={index} className="bg-white border border-slate-200 p-3 rounded-xl shadow-xs relative space-y-2">
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveBlock(index)}
-                          className="absolute top-2 right-2 text-rose-500 hover:text-rose-700 bg-rose-50 p-1 rounded-lg border border-rose-100"
-                          title="Xóa phần này"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </button>
+                        <div className="absolute top-2 right-2 flex items-center space-x-1.5">
+                          <button
+                            type="button"
+                            disabled={index === 0}
+                            onClick={() => handleMoveBlockUp(index)}
+                            className="text-slate-500 hover:text-slate-800 disabled:opacity-30 bg-slate-100 p-1 rounded-lg border border-slate-200 transition-all"
+                            title="Di chuyển lên"
+                          >
+                            <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 15l7-7 7 7" />
+                            </svg>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={index === contentBlocks.length - 1}
+                            onClick={() => handleMoveBlockDown(index)}
+                            className="text-slate-500 hover:text-slate-800 disabled:opacity-30 bg-slate-100 p-1 rounded-lg border border-slate-200 transition-all"
+                            title="Di chuyển xuống"
+                          >
+                            <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+                            </svg>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveBlock(index)}
+                            className="text-rose-500 hover:text-rose-700 bg-rose-50 p-1 rounded-lg border border-rose-100 transition-all"
+                            title="Xóa phần này"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        </div>
 
-                        <div className="pr-6">
+                        <div className="pr-24">
                           <label className="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Tiêu đề phần {index + 1} *</label>
                           <input
                             type="text"
